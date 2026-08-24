@@ -69,9 +69,9 @@ function db(): PDO
         }
 
     $pdo = new PDO(
-    'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-    DB_USER,
-    DB_PASS,
+    'mysql:host=127.0.0.1;port=3306;dbname=your_database_name;charset=utf8mb4',
+    'root',
+    'your_password',
     $options
 );
         $pdo->exec(<<<'SQL'
