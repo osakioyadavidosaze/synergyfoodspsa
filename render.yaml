@@ -1,0 +1,32 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# Pick ONE database setup:
+#   Option A (quick demo): set DB_DRIVER=sqlite in the dashboard. Works instantly,
+#     BUT data resets on every restart/redeploy (free instances are ephemeral).
+#   Option B (persistent, recommended): create a free MySQL-compatible database
+#     (TiDB Cloud Serverless or Aiven free MySQL), then fill in the DB_* vars.
+#     TiDB/Aiven require TLS -> set DB_SSL=1.
+#
+services:
+  - type: web
+    name: synergy-food
+    runtime: docker
+    plan: free
+    healthCheckPath: /index.php
+    envVars:
+      - key: DB_DRIVER       # "mysql" (recommended) or "sqlite" (demo only)
+        sync: false
+      - key: DB_HOST         # e.g. gateway01.<region>.prod.aws.tidbcloud.com
+        sync: false
+      - key: DB_PORT         # 4000 for TiDB Cloud, 3306 for most others
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL          # "1" for TiDB Cloud / Aiven (they require TLS)
+        value: "0"
+      - key: DB_SQLITE_PATH  # only used when DB_DRIVER=sqlite
+        value: /var/www/html/data/synergy.sqlite
