@@ -68,12 +68,19 @@ function db(): PDO
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
 
+   $pdo = null;
+
+try {
     $pdo = new PDO(
-    'mysql:host=127.0.0.1;port=3306;dbname=your_database_name;charset=utf8mb4',
-    'root',
-    'your_password',
-    $options
-);
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        DB_USER,
+        DB_PASS,
+        $options
+    );
+} catch (PDOException $e) {
+    // Silent bypass for development
+    error_log('DB Connection failed: ' . $e->getMessage());
+}
         $pdo->exec(<<<'SQL'
             CREATE TABLE IF NOT EXISTS menu_items (
                 id INT AUTO_INCREMENT PRIMARY KEY,
