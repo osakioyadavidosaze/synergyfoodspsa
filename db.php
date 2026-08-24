@@ -68,13 +68,12 @@ function db(): PDO
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
 
-        $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-            DB_USER,
-            DB_PASS,
-            $options
-        );
-
+    $pdo = new PDO(
+    'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+    DB_USER,
+    DB_PASS,
+    $options
+);
         $pdo->exec(<<<'SQL'
             CREATE TABLE IF NOT EXISTS menu_items (
                 id INT AUTO_INCREMENT PRIMARY KEY,
