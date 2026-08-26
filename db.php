@@ -23,33 +23,20 @@ if (!is_dir($directory)) {
     $pdo->exec('PRAGMA foreign_keys = ON');
 
     // Create menu_items table
-  // ... users table creation ...
-
-$pdo->exec(<<<'SQL'
-    CREATE TABLE IF NOT EXISTS users (
-        ...
-    )
-SQL);
-
-// ← ADD THE RESERVATIONS TABLE HERE
-
-// Create reservations table
-$pdo->exec(<<<'SQL'
-    CREATE TABLE IF NOT EXISTS reservations (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        guests INTEGER NOT NULL CHECK(guests > 0),
-        reservation_date TEXT NOT NULL,
-        reservation_time TEXT NOT NULL,
-        notes TEXT DEFAULT '',
-        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'cancelled')),
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )
-SQL);
-
-// Seed admin if needed...
+    $pdo->exec(<<<'SQL'
+        CREATE TABLE IF NOT EXISTS menu_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT NOT NULL,
+            category TEXT NOT NULL,
+            price REAL NOT NULL CHECK(price >= 0),
+            emoji TEXT NOT NULL DEFAULT '🍽️',
+            image_url TEXT NOT NULL DEFAULT '',
+            is_available INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    SQL);
 
     // Ensure image_url column exists (for older DBs)
     $columns = $pdo->query('PRAGMA table_info(menu_items)')->fetchAll();
