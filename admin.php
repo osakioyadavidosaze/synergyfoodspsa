@@ -70,7 +70,11 @@ if (isset($_GET['edit'])) {
 }
 
 $items = $pdo->query('SELECT * FROM menu_items ORDER BY created_at DESC, id DESC')->fetchAll();
-$reservations = $pdo->query('SELECT * FROM reservations ORDER BY reserved_for DESC, id DESC LIMIT 40')->fetchAll();
+try {
+    $reservations = $pdo->query('SELECT * FROM reservations ORDER BY reserved_for DESC, id DESC LIMIT 40')->fetchAll();
+} catch (PDOException $e) {
+    $reservations = [];
+}
 $flash = pull_flash();
 ?>
 <!doctype html>
