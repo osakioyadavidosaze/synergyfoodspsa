@@ -8,7 +8,7 @@ require_login('admin');
 
 $pdo = db();
 
-// FALLBACK: Create the reservations table if it doesn't exist yet
+// FALLBACK: Automatically build the reservations table if it doesn't exist yet
 $pdo->exec(<<<'SQL'
 CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -166,7 +166,13 @@ $flash = pull_flash();
                 <div class="table-wrap">
                     <table>
                         <thead>
-                            <tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($items as $item): ?>
@@ -179,7 +185,8 @@ $flash = pull_flash();
                                         <a href="?edit=<?= (int) $item['id'] ?>">Edit</a>
                                         <form method="post" onsubmit="return confirm('Remove this menu item?')">
                                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                            <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
                                             <button type="submit" class="delete-button">Delete</button>
                                         </form>
                                     </td>
@@ -191,8 +198,3 @@ $flash = pull_flash();
             </section>
         </div>
 
-        <section class="table-panel" style="margin-top:34px">
-            <div class="panel-heading"><h2>Reservations</h2><span><?= count($reservations) ?> recent</span></div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
