@@ -3,6 +3,23 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_login('admin');
 $pdo = db();
+
+// FALLBACK: Automatically build the reservations table if it doesn't exist
+$pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    guests INTEGER NOT NULL DEFAULT 2,
+    reserved_for TEXT NOT NULL,
+    occasion TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'cancelled')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+SQL);
+
 $errors = [];
 $editing = null;
 $categories = ['Bowls', 'Mains', 'Sides', 'Drinks', 'Desserts'];
@@ -201,133 +218,7 @@ $flash        = pull_flash();
                 <?php endif; ?>
             </form>
         </section>
-
-        <section class="table-panel">
-            <div class="panel-heading">
-                <h2>All items</h2>
-                <span><?= count($items) ?> total</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Item</th>
-                            <th>Category</th>
-                            <th>Price</th>
-                            <th>Status</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($items as $item): ?>
-                            <tr>
-                                <td>
-                                    <span class="table-emoji"><?= e($item['emoji']) ?></span>
-                                    <?= e($item['name']) ?>
-                                </td>
-                                <td><?= e($item['category']) ?></td>
-                                <td>₦<?= number_format((float)$item['price'], 2) ?></td>
-                                <td>
-                                    <span class="status <?= $item['is_available'] ? 'available' : 'hidden' ?>">
-                                        <?= $item['is_available'] ? 'Live' : 'Hidden' ?>
-                                    </span>
-                                </td>
-                                <td class="actions">
-                                    <a href="?edit=<?= (int)$item['id'] ?>">Edit</a>
-                                    <form method="post" onsubmit="return confirm('Remove this menu item?')">
-                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="action" value="delete">
-                                        <input type="hidden" name="id" value="<?= (int)$item['id'] ?>">
-                                        <button type="submit" class="delete-button">Delete</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </section>
     </div>
-
-    <section class="table-panel" style="margin-top:34px">
-        <div class="panel-heading">
-            <h2>Reservations</h2>
-            <span><?= count($reservations) ?> recent</span>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>When</th>
-                        <th>Guests</th>
-                        <th>Contact</th>
-                        <th>Occasion</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($reservations as $r):
-                        $when = DateTimeImmutable::createFromFormat('Y-m-d H:i', (string)$r['reserved_for']);
-                        $statusClass = $r['status'] === 'confirmed'
-                            ? 'available'
-                            : ($r['status'] === 'cancelled' ? 'hidden status-cancelled' : 'status-pending');
-                    ?>
-                        <tr>
-                            <td>
-                                <strong>
-                                    <?= $when ? e($when->format('D j M, H:i')) : e((string)$r['reserved_for']) ?>
-                                </strong>
-                            </td>
-                            <td><?= (int)$r['guests'] ?></td>
-                            <td>
-                                <?= e($r['name']) ?>
-                                <span class="contact-line">
-                                    <?= e($r['phone']) ?> &middot; <?= e($r['email']) ?>
-                                </span>
-                            </td>
-                            <td>
-                                <?= e($r['occasion'] !== '' ? $r['occasion'] : '-') ?>
-                                <?php if ($r['notes'] !== ''): ?>
-                                    <span class="contact-line"><?= e($r['notes']) ?></span>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <span class="status <?= $statusClass ?>">
-                                    <?= ucfirst((string)$r['status']) ?>
-                                </span>
-                            </td>
-                            <td class="actions">
-                                <?php if ($r['status'] !== 'confirmed'): ?>
-                                    <form method="post" style="display:inline">
-                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="action" value="confirm_reservation">
-                                        <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
-                                        <button type="submit" class="text-link">Confirm</button>
-                                    </form>
-                                <?php endif; ?>
-                                <?php if ($r['status'] !== 'cancelled'): ?>
-                                    <form method="post" style="display:inline"
-                                          onsubmit="return confirm('Cancel this reservation?')">
-                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="action" value="cancel_reservation">
-                                        <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
-                                        <button type="submit" class="delete-button">Cancel</button>
-                                    </form>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-
-                    <?php if (!$reservations): ?>
-                        <tr>
-                            <td colspan="6" class="empty-state">No reservations yet.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
 </main>
 </body>
 </html>
