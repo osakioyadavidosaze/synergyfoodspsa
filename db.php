@@ -22,7 +22,41 @@ if (!is_dir($directory)) {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA foreign_keys = ON');
 
-    // Cr// Create users table
+// Create menu_items table
+$pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS menu_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    price REAL NOT NULL CHECK(price >= 0),
+    emoji TEXT NOT NULL DEFAULT '🍽️',
+    image_url TEXT NOT NULL DEFAULT '',
+    is_available INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+SQL);
+
+// Ensure image_url column exists (for older DBs)
+$columns = $pdo->query('PRAGMA table_info(menu_items)')->fetchAll();
+$columnNames = array_column($columns, 'name');
+if (!in_array('image_url', $columnNames, true)) {
+    $pdo->exec("ALTER TABLE menu_items ADD COLUMN image_url TEXT NOT NULL DEFAULT ''");
+}
+
+// Create users table
+$pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer', 'admin')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+SQL);
+
 // Create reservations table
 $pdo->exec(<<<'SQL'
 CREATE TABLE IF NOT EXISTS reservations (
@@ -38,26 +72,11 @@ CREATE TABLE IF NOT EXISTS reservations (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 )
 SQL);
-
-    // Ensure image_url column exists (for older DBs)
-    $columns = $pdo->query('PRAGMA table_info(menu_items)')->fetchAll();
-    $columnNames = array_column($columns, 'name');
-    if (!in_array('image_url', $columnNames, true)) {
-        $pdo->exec("ALTER TABLE menu_items ADD COLUMN image_url TEXT NOT NULL DEFAULT ''");
-    }
-
-    // Create users table
-    $pdo->exec(<<<'SQL'
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
-            password_hash TEXT NOT NULL,
-            role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer', 'admin')),
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-    SQL);
-
+    
+CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email
     // Seed default admin if none exists
     $adminExists = $pdo->prepare('SELECT COUNT(*) FROM users WHERE role = ?');
     $adminExists->execute(['admin']);
