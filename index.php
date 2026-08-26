@@ -12,14 +12,7 @@ if ($category !== '') {
     $params['category'] = $category;
 }
 $query .= ' ORDER BY category, name';
-$pdo = db();
-
-if (!$pdo) {
-    // Database is offline – handle gracefully
-    return null; // or throw a custom exception, or return early
-}
-
-$stmt = $pdo->prepare($query);
+$stmt = db()->prepare($query);
 $stmt->execute($params);
 $items = $stmt->fetchAll();
 $categories = db()->query('SELECT DISTINCT category FROM menu_items WHERE is_available = 1 ORDER BY category')->fetchAll(PDO::FETCH_COLUMN);
