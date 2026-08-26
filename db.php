@@ -72,11 +72,12 @@ CREATE TABLE IF NOT EXISTS reservations (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 )
 SQL);
-    
+// DELETE THESE LINES:
 CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email
+
     // Seed default admin if none exists
     $adminExists = $pdo->prepare('SELECT COUNT(*) FROM users WHERE role = ?');
     $adminExists->execute(['admin']);
