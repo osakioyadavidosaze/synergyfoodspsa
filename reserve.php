@@ -71,7 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $reservedFor = $dateInput . ' ' . $timeInput;
         $pdo->exec("CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, guests INTEGER NOT NULL DEFAULT 2, reserved_for TEXT NOT NULL, occasion TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
 
-        $stmt->execute([$name, $email, $phone, $guests, $reservedFor, $occasion, $notes]);
+       $pdo->exec("CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, guests INTEGER NOT NULL DEFAULT 2, reserved_for TEXT NOT NULL, occasion TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+$stmt = $pdo->prepare('INSERT INTO reservations (name, email, phone, guests, reserved_for, occasion, notes) VALUES (?, ?, ?, ?, ?, ?, ?)');
+$stmt->execute([$name, $email, $phone, $guests, $reservedFor, $occasion, $notes]);
+
         $pretty = $bookingDate->format('D j M');
         flash("Table for {$guests} booked on {$pretty} at {$timeInput}. We saved you a seat, {$name}!");
         redirect('reserve.php');
