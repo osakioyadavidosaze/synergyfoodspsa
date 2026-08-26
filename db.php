@@ -12,12 +12,12 @@ function db(): PDO
         return $pdo;
     }
 
-    $directory = dirname(DB_PATH);
-    if (!is_dir($directory)) {
-        mkdir($directory, 0775, true);
-    }
+    $directory = dirname(DB_SQLITE_PATH);
+if (!is_dir($directory)) {
+    mkdir($directory, 0775, true);
+}
 
-    $pdo = new PDO('sqlite:' . DB_PATH);
+   $pdo = new PDO('sqlite:' . DB_SQLITE_PATH);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA foreign_keys = ON');
