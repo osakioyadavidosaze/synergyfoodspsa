@@ -23,26 +23,20 @@ if (!is_dir($directory)) {
     $pdo->exec('PRAGMA foreign_keys = ON');
 
     // Cr// Create users table
+// Create reservations table
 $pdo->exec(<<<'SQL'
-    CREATE TABLE IF NOT EXISTS users (
-        ...
-    )
-SQL);
-    // Create reservations table
-$pdo->exec(<<<'SQL'
-    CREATE TABLE IF NOT EXISTS reservations (
-        id            INTEGER PRIMARY KEY AUTOINCREMENT,
-        name          TEXT    NOT NULL,
-        email         TEXT    NOT NULL,
-        phone         TEXT    NOT NULL,
-        guests        INTEGER NOT NULL DEFAULT 2,
-        reserved_for  TEXT    NOT NULL,
-        occasion      TEXT    NOT NULL DEFAULT '',
-        notes         TEXT    NOT NULL DEFAULT '',
-        status        TEXT    NOT NULL DEFAULT 'pending'
-                      CHECK(status IN ('pending', 'confirmed', 'cancelled')),
-        created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )
+CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    guests INTEGER NOT NULL DEFAULT 2,
+    reserved_for TEXT NOT NULL,
+    occasion TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'cancelled')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
 SQL);
 
     // Ensure image_url column exists (for older DBs)
