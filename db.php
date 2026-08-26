@@ -11,6 +11,8 @@ function db(): PDO
     if ($pdo instanceof PDO) {
         return $pdo;
     }
+    
+define('DB_PATH', '/path/to/your/database.db');
 
     $directory = dirname(DB_PATH);
     if (!is_dir($directory)) {
